@@ -1,25 +1,21 @@
 package tn.sesame.saveat.services;
 
 import tn.sesame.saveat.DTO.*;
-import tn.sesame.saveat.entity.User;
 import tn.sesame.saveat.entity.UserRole;
 
 import java.util.List;
 
 public interface IUserService {
-    // Auth methods
+
+    // Auth
     AuthResponse register(RegisterDTO registerDTO);
     AuthResponse login(LoginDTO loginDTO);
-    void logout(String token);
-    void changePassword(Long userId, ChangePasswordDTO changePasswordDTO);
-    void forgotPassword(String email);
-    void resetPassword(ResetPasswordDTO resetPasswordDTO);
-    
-    // User management
-    UserResponseDTO getProfile(Long userId);
-    UserResponseDTO updateProfile(Long userId, UpdateProfileDTO updateProfileDTO);
-    void deleteUser(Long userId);
-    UserResponseDTO getUserById(Long userId);
+
+    // CRUD utilisateur
     List<UserResponseDTO> getAllUsers();
-    UserResponseDTO updateUserRole(Long userId, UserRole role);
+    UserResponseDTO getUserById(Long id);
+    UserResponseDTO getUserByUsername(String username);
+    UserResponseDTO updateProfile(Long id, UpdateProfileDTO dto);
+    void deleteUser(Long id);
+    UserResponseDTO updateUserRole(Long id, UserRole role);
 }

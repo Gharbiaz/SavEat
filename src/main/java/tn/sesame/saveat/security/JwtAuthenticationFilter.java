@@ -9,6 +9,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import tn.sesame.saveat.utils.JwtTokenProvider;
@@ -19,44 +20,34 @@ import java.io.IOException;
 @RequiredArgsConstructor
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
-    private final JwtTokenProvider tokenProvider;
-    private final UserDetailsService userDetailsService;
+        private final JwtTokenProvider jwtTokenProvider;
+        private final UserDetailsService userDetailsService;
 
-    @Override
-    protected void doFilterInternal(HttpServletRequest request,
-                                    HttpServletResponse response,
-                                    FilterChain filterChain)
-            throws ServletException, IOException {
+        @Override
+        protected void doFilterInternal(HttpServletRequest request,
+                                        HttpServletResponse response,
+                                        FilterChain filterChain)
+                throws ServletException, IOException {
 
-        try {
-            String authHeader = request.getHeader("Authorization");
+                String header = request.getHeader("Authorization");
 
-            if (authHeader != null && authHeader.startsWith("Bearer ")) {
-                String token = authHeader.substring(7);
+                if (header != null && header.startsWith("Bearer ")) {
+                        String token = header.substring(7);
+                        String username = jwtTokenProvider.getUsernameFromToken(token);
 
-                // Validate token
-                if (tokenProvider.validateToken(token)) {
-                    String username = tokenProvider.getUsernameFromToken(token);
-                    
-                    if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                        UserDetails userDetails = userDetailsService.loadUserByUsername(username);
+                        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+                                UserDetails userDetails = userDetailsService.loadUserByUsername(username);
 
-                        UsernamePasswordAuthenticationToken auth =
-                                new UsernamePasswordAuthenticationToken(
-                                        userDetails,
-                                        null,
-                                        userDetails.getAuthorities()
-                                );
-
-                        SecurityContextHolder.getContext().setAuthentication(auth);
-                    }
+                                if (jwtTokenProvider.validateToken(token, userDetails)) {
+                                        UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
+                                                userDetails, null, userDetails.getAuthorities()
+                                        );
+                                        auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                                        SecurityContextHolder.getContext().setAuthentication(auth);
+                                }
+                        }
                 }
-            }
-        } catch (Exception ex) {
-            // Log error but continue (don't break the filter chain)
-            logger.error("Cannot set user authentication", ex);
-        }
 
-        filterChain.doFilter(request, response);
-    }
+                filterChain.doFilter(request, response);
+        }
 }

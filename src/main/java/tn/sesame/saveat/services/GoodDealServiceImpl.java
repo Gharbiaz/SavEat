@@ -29,7 +29,8 @@ public class GoodDealServiceImpl implements IGoodDealService {
         g.setLatitude(dto.getLatitude());
         g.setLongitude(dto.getLongitude());
         if (dto.getUserId() != null) {
-            User u = userRepository.findById(dto.getUserId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+            User u = userRepository.findById(dto.getUserId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
             g.setUser(u);
         }
         GoodDeal saved = repository.save(g);
@@ -50,14 +51,21 @@ public class GoodDealServiceImpl implements IGoodDealService {
     @Override
     public GoodDealDTOs updateGoodDeal(Long id, GoodDealDTOs dto) {
         GoodDeal g = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("GoodDeal not found"));
-        if (dto.getTitle() != null) g.setTitle(dto.getTitle());
-        if (dto.getDescription() != null) g.setDescription(dto.getDescription());
-        if (dto.getImageUrl() != null) g.setImageUrl(dto.getImageUrl());
-        if (dto.getLocation() != null) g.setLocation(dto.getLocation());
-        if (dto.getLatitude() != null) g.setLatitude(dto.getLatitude());
-        if (dto.getLongitude() != null) g.setLongitude(dto.getLongitude());
+        if (dto.getTitle() != null)
+            g.setTitle(dto.getTitle());
+        if (dto.getDescription() != null)
+            g.setDescription(dto.getDescription());
+        if (dto.getImageUrl() != null)
+            g.setImageUrl(dto.getImageUrl());
+        if (dto.getLocation() != null)
+            g.setLocation(dto.getLocation());
+        if (dto.getLatitude() != null)
+            g.setLatitude(dto.getLatitude());
+        if (dto.getLongitude() != null)
+            g.setLongitude(dto.getLongitude());
         if (dto.getUserId() != null) {
-            User u = userRepository.findById(dto.getUserId()).orElseThrow(() -> new ResourceNotFoundException("User not found"));
+            User u = userRepository.findById(dto.getUserId())
+                    .orElseThrow(() -> new ResourceNotFoundException("User not found"));
             g.setUser(u);
         }
         GoodDeal saved = repository.save(g);
@@ -66,7 +74,8 @@ public class GoodDealServiceImpl implements IGoodDealService {
 
     @Override
     public void deleteGoodDeal(Long id) {
-        if (!repository.existsById(id)) throw new ResourceNotFoundException("GoodDeal not found");
+        if (!repository.existsById(id))
+            throw new ResourceNotFoundException("GoodDeal not found");
         repository.deleteById(id);
     }
 
@@ -82,5 +91,12 @@ public class GoodDealServiceImpl implements IGoodDealService {
         dto.setLongitude(g.getLongitude());
         dto.setUserId(g.getUser() != null ? g.getUser().getUserId() : null);
         return dto;
+    }
+
+    @Override
+    public List<GoodDealDTOs> findNearby(Double lat, Double lon, Double radiusKm) {
+        return repository.findNearbyDeals(lat, lon, radiusKm).stream()
+                .map(this::toDto)
+                .collect(Collectors.toList());
     }
 }

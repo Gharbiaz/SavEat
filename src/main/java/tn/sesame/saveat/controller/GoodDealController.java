@@ -29,6 +29,13 @@ public class GoodDealController {
         return ResponseEntity.ok(service.createGoodDeal(dto));
     }
 
+    @GetMapping("/nearby")
+    public ResponseEntity<List<GoodDealDTOs>> getNearby(@RequestParam Double lat,
+            @RequestParam Double lon,
+            @RequestParam Double radius) {
+        return ResponseEntity.ok(service.findNearby(lat, lon, radius));
+    }
+
     @PutMapping("/{id}")
     public ResponseEntity<GoodDealDTOs> update(@PathVariable Long id, @RequestBody GoodDealDTOs dto) {
         return ResponseEntity.ok(service.updateGoodDeal(id, dto));
